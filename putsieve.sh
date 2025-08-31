@@ -3,6 +3,7 @@
 set -e
 
 # Upload a Sieve script via ManageSieve.  Depends on `expect` and `openssl`.
+# Currently only tested with Stalwart.
 #
 # Usage 1:
 #    SIEVE_FILENAME=foo.sieve \
@@ -112,11 +113,31 @@ expect {
 send -- "PUTSCRIPT \"$script_name\" \{$script_size+\}\r"
 send [read $script_file]
 send "\r\r"
-expect -re {(?n)^OK.*}
+expect {
+    -re {(?n)^NO.*} {
+        send_user "Error calling PUTSCRIPT\n"
+        exit
+    }
+    -re {(?n)^BYE.*} {
+        send_user "Server hung up\n"
+        exit
+    }
+    -re {(?n)^OK.*}
+}
 close $script_file
 
 send -- "SETACTIVE $script_name\r"
-expect -re {(?n)^OK.*}
+expect {
+    -re {(?n)^NO.*} {
+        send_user "Error calling SETACTIVE\n"
+        exit
+    }
+    -re {(?n)^BYE.*} {
+        send_user "Server hung up\n"
+        exit
+    }
+    -re {(?n)^OK.*}
+}
 
 send "LOGOUT\r"
 wait
