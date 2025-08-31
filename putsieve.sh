@@ -82,7 +82,17 @@ set openssl "$env(SIEVE_OPENSSL)"
 
 spawn $openssl s_client -connect $sieve_connect
 
-expect -re {(?n)^OK.*}
+expect {
+    -re {(?n)^NO.*} {
+        send_user "Server said NO before we could authenticate.\n"
+        exit
+    }
+    -re {(?n)^BYE.*} {
+        send_user "Server hung up\n"
+        exit
+    }
+    -re {(?n)^OK.*}
+}
 send "AUTHENTICATE PLAIN\r"
 send -- "$sieve_auth\r"  
 expect {
