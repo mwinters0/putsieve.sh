@@ -3,7 +3,7 @@
 set -e
 
 # Upload a Sieve script via ManageSieve.  Depends on `expect` and `openssl`.
-# Currently only tested with Stalwart.
+# Currently only tested with Stalwart.  Prompts for any missing input.
 #
 # Usage 1:
 #    SIEVE_FILENAME=foo.sieve \
