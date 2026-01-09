@@ -24,7 +24,7 @@ set -e
 
 
 # check dependencies
-for d in expect openssl base64 dos2unix; do
+for d in expect openssl base64; do
     if [ ! $(which $d) ]; then
         echo "Can't locate the '$d' binary." >&2
         exit 1
@@ -73,13 +73,10 @@ export SIEVE_CONNECT="${SIEVE_HOSTNAME}:${SIEVE_PORT}"
 export SIEVE_OPENSSL=$(which openssl)
 export SIEVE_SCRIPT_NAME=$(basename ${SIEVE_FILENAME%.*}) # strip path and extension
 
-# CRLF in a LF world will make life harder
-dos2unix "$SIEVE_FILENAME"
-
 cat <<-'EOF' | expect -f -
 set timeout 60
 
-set script_file [open "$env(SIEVE_FILENAME)" r]
+set script_file [open "$env(SIEVE_FILENAME)" rb]
 set script_size [file size "$env(SIEVE_FILENAME)"]
 set script_name "$env(SIEVE_SCRIPT_NAME)"
 set sieve_auth "$env(SIEVE_AUTH)"

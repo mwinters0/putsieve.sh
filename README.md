@@ -9,10 +9,10 @@ Pairs nicely with [Stalwart](https://github.com/stalwartlabs/stalwart).  GitOps 
 Install the dependencies:
 
 ```shell
-apt install bash expect openssl dos2unix coreutils
-dnf install bash expect openssl dos2unix coreutils
-pacman -S   bash expect openssl dos2unix coreutils
-apk add     bash expect openssl dos2unix coreutils
+apt install bash expect openssl coreutils
+dnf install bash expect openssl coreutils
+pacman -S   bash expect openssl coreutils
+apk add     bash expect openssl coreutils
 ```
 
 Then just specify the filename to upload and `putsieve.sh` will prompt for everything else:
