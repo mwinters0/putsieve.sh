@@ -18,10 +18,13 @@ set -e
 #
 # Usage 3:
 #    putsieve.sh
+#
+# If you use #2 and #3 a lot, I suggest:
+#    export SIEVE_PASSWORD=""; read -s SIEVE_PASSWORD
 
 
 # check dependencies
-for d in expect openssl base64; do
+for d in expect openssl base64 dos2unix; do
     if [ ! $(which $d) ]; then
         echo "Can't locate the '$d' binary." >&2
         exit 1
@@ -68,7 +71,10 @@ done
 export SIEVE_AUTH=$(echo -ne "\0$SIEVE_USERNAME\0$SIEVE_PASSWORD" | base64)
 export SIEVE_CONNECT="${SIEVE_HOSTNAME}:${SIEVE_PORT}"
 export SIEVE_OPENSSL=$(which openssl)
-export SIEVE_SCRIPT_NAME="${SIEVE_FILENAME%.*}" # strip extension
+export SIEVE_SCRIPT_NAME=$(basename ${SIEVE_FILENAME%.*}) # strip path and extension
+
+# CRLF in a LF world will make life harder
+dos2unix "$SIEVE_FILENAME"
 
 cat <<-'EOF' | expect -f -
 set timeout 60
@@ -153,3 +159,4 @@ send "LOGOUT\r"
 wait
 
 EOF
+
