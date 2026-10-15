@@ -11,7 +11,11 @@ set -e
 #    SIEVE_PORT=4190 \
 #    SIEVE_USERNAME=foo \
 #    SIEVE_PASSWORD=hunter2 \
+#    SIEVE_SERVER_NAME=Stalwart \
 #    putsieve.sh
+#
+# SIEVE_SERVER_NAME is optional and defaults to "Stalwart"; it must match the
+# server name prefix in the ManageSieve greeting's "OK" response.
 #
 # Usage 2:
 #    putsieve.sh foo.sieve
@@ -68,7 +72,8 @@ while [ -z "$SIEVE_PASSWORD" ]; do
 done
 
 
-export SIEVE_AUTH=$(echo -ne "\0$SIEVE_USERNAME\0$SIEVE_PASSWORD" | base64)
+export SIEVE_SERVER_NAME="${SIEVE_SERVER_NAME:-Stalwart}"
+export SIEVE_AUTH=$(echo -ne "\0$SIEVE_USERNAME\0$SIEVE_PASSWORD" | base64 -w0)
 export SIEVE_CONNECT="${SIEVE_HOSTNAME}:${SIEVE_PORT}"
 export SIEVE_OPENSSL=$(which openssl)
 export SIEVE_SCRIPT_NAME=$(basename ${SIEVE_FILENAME%.*}) # strip path and extension
@@ -82,8 +87,9 @@ set script_name "$env(SIEVE_SCRIPT_NAME)"
 set sieve_auth "$env(SIEVE_AUTH)"
 set sieve_connect "$env(SIEVE_CONNECT)"
 set openssl "$env(SIEVE_OPENSSL)"
+set server_name "$env(SIEVE_SERVER_NAME)"
 
-spawn $openssl s_client -connect $sieve_connect
+spawn $openssl s_client -connect $sieve_connect -starttls sieve -quiet
 
 expect {
     -re {(?n)^NO.*} {
@@ -94,10 +100,9 @@ expect {
         send_user "Server hung up\n"
         exit
     }
-    -re {(?n)^OK.*}
+    -re "(?n)^OK \"$server_name.*"
 }
-send "AUTHENTICATE PLAIN\r"
-send -- "$sieve_auth\r"  
+send -- "AUTHENTICATE \"PLAIN\" \"$sieve_auth\"\r"
 expect {
     -re {(?n)^NO.*} {
         send_user "Authentication failure\n"
